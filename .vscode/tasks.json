@@ -15,7 +15,8 @@
                 "-I", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\include",
                 "-L", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\lib",
                 "-lmurmurhash",
-                "-lws2_32",  // Winsock ライブラリ追加
+                "-lws2_32",
+                "-lmswsock",  // Microsoft Winsock Extensions 追加
                 "-o", "${workspaceFolder}\\main.exe"
             ],
             "options": {
