@@ -4,7 +4,7 @@
 #include <chrono>
 #include <atomic>
 #include <csignal>
-#include <windows.h>  // Windows API 用
+#include <windows.h>
 #include "pow_solver.h"
 
 // メトリクス用のカウンター
@@ -46,8 +46,8 @@ int main() {
     // GET /
     CROW_ROUTE(app, "/").methods("GET"_method)([]() {
         crow::json::wvalue response;
-        response["service"] = "POW Service C++";
-        response["version"] = "1.0.0";
+        response["service"] = "POW Service C++";  // C++版サービス名
+        response["version"] = "1.0.1"; // バージョンアップ
         response["status"] = "running";
         crow::json::wvalue endpoints;
         endpoints["compute"] = "POST /compute";
@@ -85,7 +85,7 @@ int main() {
         return crow::response(200, metrics);
     });
 
-    // POST /compute
+    // POST /compute - マルチスレッド化
     CROW_ROUTE(app, "/compute").methods("POST"_method)([](const crow::request& req) {
         total_requests++;
         try {
