@@ -1,12 +1,47 @@
 #include <iostream>
+#include <chrono>
 #include "pow_solver.h"
 
 int main() {
-    std::string key = "testkey";
-    int seed = 12345;
-    std::string mask = "0000";
+    // テストケース（オリジナルリポジトリのJavaScript実装から想定されるデータ）
+    struct TestCase {
+        std::string key;
+        int seed;
+        std::string mask;
+        std::string expected_prefix;  // 期待されるハッシュの先頭（検証用）
+    };
 
-    std::string result = solve_pow(key, seed, mask);
-    std::cout << "PoW Result: " << result << std::endl;
+    std::vector<TestCase> tests = {
+        {"test", 123, "0000", "0000"},  // 簡単なテスト
+        {"challenge", 456, "abcd", "abcd"},  // 別のテスト
+        {"key123", 789, "1234", "1234"}  // さらにテスト
+    };
+
+    for (size_t i = 0; i < tests.size(); ++i) {
+        const auto& test = tests[i];
+        std::cout << "Test " << (i + 1) << ": key='" << test.key << "', seed=" << test.seed << ", mask='" << test.mask << "'" << std::endl;
+
+        // 実行時間計測開始
+        auto start = std::chrono::high_resolution_clock::now();
+
+        // PoW 解決
+        std::string result = solve_pow(test.key, test.seed, test.mask);
+
+        // 実行時間計測終了
+        auto end = std::chrono::high_resolution_clock::now();
+        std::chrono::duration<double> duration = end - start;
+
+        std::cout << "Result: '" << result << "' (time: " << duration.count() << " seconds)" << std::endl;
+
+        // 簡易��証（結果がkeyで始まり、長さが16文字かチェック）
+        if (result.substr(0, test.key.length()) == test.key && result.length() == 16) {
+            std::cout << "✓ Valid format" << std::endl;
+        } else {
+            std::cout << "✗ Invalid format" << std::endl;
+        }
+
+        std::cout << std::endl;
+    }
+
     return 0;
 }
