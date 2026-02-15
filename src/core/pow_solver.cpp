@@ -4,6 +4,7 @@
 #include <sstream>
 #include <iomanip>
 #include <cstring>
+#include <algorithm>  // std::transform 用
 
 std::string solve_pow(const std::string& key, int seed, const std::string& mask) {
     const int total_len = 16;
