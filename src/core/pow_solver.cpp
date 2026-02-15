@@ -6,14 +6,16 @@
 #include <cstring>
 #include <algorithm>
 
-// 戻り値を pair に変更（結果, 試行回数）
-std::pair<std::string, int> solve_pow(const std::string& key, int seed, const std::string& mask) {
+std::pair<std::string, long long> solve_pow(const std::string& key, long long seed, const std::string& mask) {
     const int total_len = 16;
     const std::string charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-    int iterations = 0;  // 試行回数をカウント
+    long long iterations = 0;
     while (true) {
         iterations++;
+        if (iterations > 10000000) {  // 安全策: 1千万回でタイムアウト
+            throw std::runtime_error("POW computation timeout");
+        }
         std::string suffix = generate_random_suffix(key.length(), total_len);
         std::string string_to_hash = key + suffix;
 

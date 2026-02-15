@@ -2,56 +2,59 @@
 #include <crow/middlewares/cors.h>
 #include <iostream>
 #include <chrono>
+#include <string>
 #include "pow_solver.h"
 
 int main() {
+    // CORSミドルウェアを有効化
     crow::App<crow::CORSHandler> app;
 
     auto& cors = app.get_middleware<crow::CORSHandler>();
     cors.global()
-        .origin("*")
+        .origin("*") // 開発用。本番環境ではドメインを指定することを推奨
         .methods("POST"_method, "OPTIONS"_method)
-        .headers("Content-Type");
+        .headers("Content-Type", "Accept");
 
     app.loglevel(crow::LogLevel::Debug);
 
-    // ルートを統合（Crow が自動で OPTIONS を処理）
-    CROW_ROUTE(app, "/compute").methods("POST"_method)([](const crow::request& req) {
+    CROW_ROUTE(app, "/compute").methods("POST"_method, "OPTIONS"_method)([](const crow::request& req) {
+        // プリフライトリクエスト対応
+        if (req.method == "OPTIONS"_method) {
+            return crow::response(204);
+        }
+
+        crow::json::wvalue response;
         try {
             auto body = crow::json::load(req.body);
-            if (!body) {
-                return crow::response(400, "Invalid JSON");
-            }
+            if (!body) return crow::response(400, "Invalid JSON");
 
             std::string mask = body["mask"].s();
             std::string key = body["key"].s();
-            int seed = body["seed"].i();
-
-            CROW_LOG_DEBUG << "Computing POW locally { mask: '" << mask << "', key: '" << key << "', seed: " << seed << " }";
+            long long seed = (body["seed"].t() == crow::json::type::String) ? std::stoll(body["seed"].s()) : body["seed"].i();
 
             auto start = std::chrono::high_resolution_clock::now();
             auto result = solve_pow(key, seed, mask);
-            std::string cres = result.first;
-            int iterations = result.second;
             auto end = std::chrono::high_resolution_clock::now();
             std::chrono::duration<double, std::milli> duration = end - start;
 
-            crow::json::wvalue response;
             response["mask"] = mask;
             response["key"] = key;
-            response["seed"] = seed;
-            response["cres"] = cres;
-            response["iterations"] = iterations;
-            response["executionTime"] = static_cast<int>(duration.count());
+            response["seed"] = std::to_string(seed);
+            response["cres"] = result.first;
+            response["iterations"] = std::to_string(result.second);
+            response["executionTime"] = static_cast<long long>(duration.count());
 
-            CROW_LOG_INFO << "Local POW computation successful { mask: '" << mask << "', key: '" << key << "', seed: " << seed
-                          << "', cres: '" << cres << "', iterations: " << iterations << ", executionTime: " << static_cast<int>(duration.count()) << " }";
+            // JSONとして明示的に返す
+            crow::response res(200, response);
+            res.add_header("Content-Type", "application/json");
+            return res;
 
-            return crow::response(200, response);
         } catch (const std::exception& e) {
-            crow::json::wvalue error_response;
-            error_response["error"] = e.what();
-            return crow::response(400, error_response);
+            crow::json::wvalue error_res;
+            error_res["error"] = e.what();
+            crow::response res(500, error_res);
+            res.add_header("Content-Type", "application/json");
+            return res;
         }
     });
 

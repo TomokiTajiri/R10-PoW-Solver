@@ -2,8 +2,8 @@
 #define POW_SOLVER_H
 
 #include <string>
-#include <utility>  // std::pair 用
+#include <utility>
 
-std::pair<std::string, int> solve_pow(const std::string& key, int seed, const std::string& mask);
+std::pair<std::string, long long> solve_pow(const std::string& key, long long seed, const std::string& mask);
 
 #endif // POW_SOLVER_H
