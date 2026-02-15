@@ -19,13 +19,13 @@
     
     <form id="powForm">
         <label for="mask">Mask:</label>
-        <input type="text" id="mask" value="0000" required>
+        <input type="text" id="mask" required>
         
         <label for="key">Key:</label>
-        <input type="text" id="key" value="test" required>
+        <input type="text" id="key" required>
         
         <label for="seed">Seed:</label>
-        <input type="number" id="seed" value="123" required>
+        <input type="text" id="seed" required>
         
         <button type="submit">Test PoW</button>
     </form>
@@ -33,12 +33,33 @@
     <div id="result"></div>
     
     <script>
+        // ページロード時にランダム値を生成
+        function generateRandomString(length, charset) {
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += charset.charAt(Math.floor(Math.random() * charset.length));
+            }
+            return result;
+        }
+
+        function generateRandomValues() {
+            const alphaNumeric = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            const numeric = '0123456789';
+            
+            document.getElementById('key').value = generateRandomString(2, alphaNumeric);
+            document.getElementById('mask').value = generateRandomString(5, alphaNumeric);
+            document.getElementById('seed').value = generateRandomString(10, numeric);
+        }
+
+        // ページロード時に実行
+        window.onload = generateRandomValues;
+
         document.getElementById('powForm').addEventListener('submit', async function(event) {
             event.preventDefault();
             
             const mask = document.getElementById('mask').value;
             const key = document.getElementById('key').value;
-            const seed = parseInt(document.getElementById('seed').value);
+            const seed = document.getElementById('seed').value;
             
             const resultDiv = document.getElementById('result');
             resultDiv.textContent = '計算中...';
@@ -57,7 +78,8 @@
                 }
                 
                 const data = await response.json();
-                resultDiv.textContent = `成功:\n${JSON.stringify(data, null, 2)}`;
+                // 新しいレスポンス形式に対応
+                resultDiv.textContent = `成功:\nMask: ${data.mask}\nKey: ${data.key}\nSeed: ${data.seed}\nCres: ${data.cres}\nIterations: ${data.iterations}\nExecution Time: ${data.executionTime} ms`;
             } catch (error) {
                 resultDiv.textContent = `エラー: ${error.message}`;
             }
