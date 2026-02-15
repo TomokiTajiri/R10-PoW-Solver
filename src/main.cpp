@@ -1,18 +1,25 @@
 #include <crow.h>
+#include <crow/middlewares/cors.h>  // CORS ミドルウェア
 #include <iostream>
 #include <chrono>
 #include "pow_solver.h"
 
 int main() {
-    crow::SimpleApp app;
+    crow::App<crow::CORSHandler> app;  // CORS ミドルウェアを有効化
 
-    // ログレベルを Warning に設定（INFO ログを隠す）
+    // CORS 設定（すべてのオリジンを許可）
+    auto& cors = app.get_middleware<crow::CORSHandler>();
+    cors.global()
+        .origin("*")  // すべてのオリジンを許可
+        .methods("POST"_method)  // POST メソッドを許可
+        .headers("Content-Type");  // Content-Type ヘッダーを許可
+
+    // 開発中はログレベルを Info に設定
     app.loglevel(crow::LogLevel::Info);
 
-    // POST /compute エンドポイント（pow-service.js と同じ）
+    // POST /compute エンドポイント
     CROW_ROUTE(app, "/compute").methods("POST"_method)([](const crow::request& req) {
         try {
-            // JSON パース
             auto body = crow::json::load(req.body);
             if (!body) {
                 return crow::response(400, "Invalid JSON");
@@ -22,13 +29,11 @@ int main() {
             std::string key = body["key"].s();
             int seed = body["seed"].i();
 
-            // PoW 計算
             auto start = std::chrono::high_resolution_clock::now();
             std::string cres = solve_pow(key, seed, mask);
             auto end = std::chrono::high_resolution_clock::now();
             std::chrono::duration<double> duration = end - start;
 
-            // JSON レスポンス
             crow::json::wvalue response;
             response["cres"] = cres;
             response["time"] = duration.count();
@@ -41,7 +46,6 @@ int main() {
         }
     });
 
-    // サーバー起動（ポート8080）
     std::cout << "PoW API server listening on http://localhost:8080" << std::endl;
     app.port(8080).multithreaded().run();
 
