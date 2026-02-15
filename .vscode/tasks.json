@@ -13,7 +13,6 @@
                 "-s",  // シンボルテーブル削除
                 "${workspaceFolder}\\src\\main.cpp",
                 "${workspaceFolder}\\src\\core\\pow_solver.cpp",
-                "${workspaceFolder}\\src\\utils\\random_generator.cpp",
                 "-I", "${workspaceFolder}\\include",
                 "-I", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\include",
                 "-L", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\lib",
