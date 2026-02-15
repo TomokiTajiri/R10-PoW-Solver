@@ -33,7 +33,6 @@
     <div id="result"></div>
     
     <script>
-        // ページロード時にランダム値を生成
         function generateRandomString(length, charset) {
             let result = '';
             for (let i = 0; i < length; i++) {
@@ -47,11 +46,10 @@
             const numeric = '0123456789';
             
             document.getElementById('key').value = generateRandomString(2, alphaNumeric);
-            document.getElementById('mask').value = generateRandomString(5, alphaNumeric);
-            document.getElementById('seed').value = generateRandomString(10, numeric);
+            document.getElementById('mask').value = generateRandomString(3, alphaNumeric);  // 3文字に短く
+            document.getElementById('seed').value = generateRandomString(9, numeric);  // 9桁に短く
         }
 
-        // ページロード時に実行
         window.onload = generateRandomValues;
 
         document.getElementById('powForm').addEventListener('submit', async function(event) {
@@ -78,7 +76,6 @@
                 }
                 
                 const data = await response.json();
-                // 新しいレスポンス形式に対応
                 resultDiv.textContent = `成功:\nMask: ${data.mask}\nKey: ${data.key}\nSeed: ${data.seed}\nCres: ${data.cres}\nIterations: ${data.iterations}\nExecution Time: ${data.executionTime} ms`;
             } catch (error) {
                 resultDiv.textContent = `エラー: ${error.message}`;
