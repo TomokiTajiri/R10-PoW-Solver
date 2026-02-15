@@ -41,13 +41,13 @@ int main() {
         .methods("POST"_method, "GET"_method, "OPTIONS"_method)
         .headers("Content-Type");
 
-    app.loglevel(crow::LogLevel::Debug);
+    app.loglevel(crow::LogLevel::Info); // 開発時はDebug
 
     // GET /
     CROW_ROUTE(app, "/").methods("GET"_method)([]() {
         crow::json::wvalue response;
         response["service"] = "POW Service C++";  // C++版サービス名
-        response["version"] = "1.0.2"; // バージョンアップ
+        response["version"] = "1.0.3"; // バージョンアップ
         response["status"] = "running";
         crow::json::wvalue endpoints;
         endpoints["compute"] = "POST /compute";
