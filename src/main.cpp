@@ -13,9 +13,9 @@ int main() {
     };
 
     std::vector<TestCase> tests = {
-        {"testkey", 12345, "0000"},  // 簡単なテスト（オリジナル風）
-        {"challenge", 67890, "abcd"},  // 中間テスト
-        {"c9", 1436334094, "4940d"}  // 実際の PoW に近いテスト
+        {"6d", 2336774587, "a6c30"},  // 実際の値を使用したテスト
+        {"a3", 1402057489, "2df39"},
+        {"c9", 1436334094, "4940d"}
     };
 
     for (size_t i = 0; i < tests.size(); ++i) {
@@ -29,11 +29,11 @@ int main() {
 
         std::cout << "Result: '" << result << "' (length: " << result.length() << ", time: " << duration.count() << " seconds)" << std::endl;
 
-        // 検証: 結果が16文字で、key で始まるか
+        // 検証: 結果が16文字で、key で始まるか（文字化け防止のためASCII文字を使用）
         if (result.length() == 16 && result.substr(0, test.key.length()) == test.key) {
-            std::cout << "✓ Valid PoW result" << std::endl;
+            std::cout << "[PASS] Valid PoW result" << std::endl;
         } else {
-            std::cout << "✗ Invalid result" << std::endl;
+            std::cout << "[FAIL] Invalid result" << std::endl;
         }
         std::cout << std::endl;
     }
