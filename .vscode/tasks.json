@@ -7,11 +7,10 @@
             "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
-                "-O3",  // 最高レベルの最適化（速度優先）
-                "-flto",  // リンク時最適化
+                "-O3",  // 最高レベルの最適化
                 "-march=native",  // ネイティブアーキテクチャ向け最適化
-                "-DNDEBUG",  // アサートを無効化（リリースビルド）
-                "-s",  // シンボルテーブルを削除（サイズ削減）
+                "-DNDEBUG",  // アサート無効化
+                "-s",  // シンボルテーブル削除
                 "${workspaceFolder}\\src\\main.cpp",
                 "${workspaceFolder}\\src\\core\\pow_solver.cpp",
                 "${workspaceFolder}\\src\\utils\\random_generator.cpp",
