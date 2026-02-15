@@ -38,18 +38,19 @@ int main() {
             CROW_LOG_DEBUG << "Computing POW locally { mask: '" << mask << "', key: '" << key << "', seed: " << seed << " }";
 
             auto start = std::chrono::high_resolution_clock::now();
-            auto [cres, iterations] = solve_pow(key, seed, mask);  // 構造化束縛で受け取り
+            auto result = solve_pow(key, seed, mask);  // pair を受け取り
+            std::string cres = result.first;
+            int iterations = result.second;
             auto end = std::chrono::high_resolution_clock::now();
-            std::chrono::duration<double, std::milli> duration = end - start;  // ミリ秒単位
+            std::chrono::duration<double, std::milli> duration = end - start;
 
-            // 移植元形式のレスポンス
             crow::json::wvalue response;
             response["mask"] = mask;
             response["key"] = key;
             response["seed"] = seed;
             response["cres"] = cres;
             response["iterations"] = iterations;
-            response["executionTime"] = static_cast<int>(duration.count());  // 整数ミリ秒
+            response["executionTime"] = static_cast<int>(duration.count());
 
             CROW_LOG_INFO << "Local POW computation successful { mask: '" << mask << "', key: '" << key << "', seed: " << seed
                           << "', cres: '" << cres << "', iterations: " << iterations << ", executionTime: " << static_cast<int>(duration.count()) << " }";
