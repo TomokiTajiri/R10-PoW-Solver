@@ -8,16 +8,13 @@
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
-                // PoWサービス用のソースファイル
                 "${workspaceFolder}\\src\\main.cpp",
                 "${workspaceFolder}\\src\\core\\pow_solver.cpp",
                 "${workspaceFolder}\\src\\utils\\random_generator.cpp",
-                // 必要に応じて追加
                 "-I", "${workspaceFolder}\\include",
-                // vcpkg (murmurhash用)
-                "-I", "C:\\cpp\\vcpkg\\installed\\x64-windows\\include",
-                "-L", "C:\\cpp\\vcpkg\\installed\\x64-windows\\lib",
-                "-lmurmurhash",
+                "-I", "C:\\vcpkg\\installed\\x64-mingw-dynamic\\include",
+                "-L", "C:\\vcpkg\\installed\\x64-mingw-dynamic\\lib",
+                "-lsmhasher",  // murmurhash の代わりに smhasher を指定
                 "-o", "${workspaceFolder}\\main.exe"
             ],
             "options": {
