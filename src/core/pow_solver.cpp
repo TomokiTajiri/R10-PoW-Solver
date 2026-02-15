@@ -1,6 +1,6 @@
 #include "pow_solver.h"
 #include "random_generator.h"
-#include <murmurhash3.h>  // murmurhash パッケージのヘッダー
+#include <MurmurHash3.h>  // MurmurHash3 ヘッダー
 #include <sstream>
 #include <iomanip>
 #include <cstring>
@@ -19,21 +19,23 @@ std::string solve_pow(const std::string& key, int seed, const std::string& mask)
         }
         std::string string_to_hash = key + suffix;
 
-        // murmurhash でハッシュ計算（APIに合わせて調整）
-        // 例: murmurhash は uint64_t を返す場合（128ビットは2つのuint64_t）
-        uint64_t hash_value = murmurhash(string_to_hash.c_str(), string_to_hash.length(), static_cast<uint32_t>(seed));
-        // もし128ビットが必要なら、murmurhash_x64_128 などの関数を確認
+        // MurmurHash3_x64_128 でハッシュ計算
+        uint64_t hash[2];  // 128ビット = 2つのuint64_t
+        MurmurHash3_x64_128(string_to_hash.c_str(), string_to_hash.length(), static_cast<uint32_t>(seed), hash);
 
-        // ハッシュを16進文字列に変換（例: uint64_t を16バイトとして扱う）
-        uint8_t* hash_bytes = reinterpret_cast<uint8_t*>(&hash_value);
+        // ハッシュを16進文字列に変換
         std::stringstream ss;
-        for (int i = 0; i < 8; ++i) {  // uint64_t は8バイト
-            ss << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(hash_bytes[i]);
+        for (int i = 0; i < 2; ++i) {
+            ss << std::hex << std::setfill('0') << std::setw(16) << hash[i];
         }
         std::string hash_str = ss.str();
 
-        // マスクチェック
-        if (hash_str.substr(0, mask.length()) == mask) {
+        // マスクチェック（小文字比較）
+        std::string mask_lower = mask;
+        std::transform(mask_lower.begin(), mask_lower.end(), mask_lower.begin(), ::tolower);
+        std::string hash_prefix = hash_str.substr(0, mask.length());
+        std::transform(hash_prefix.begin(), hash_prefix.end(), hash_prefix.begin(), ::tolower);
+        if (hash_prefix == mask_lower) {
             return string_to_hash;
         }
     }
