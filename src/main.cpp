@@ -24,7 +24,7 @@ int main() {
     // GET /
     CROW_ROUTE(app, "/").methods("GET"_method)([]() {
         crow::json::wvalue response;
-        response["service"] = "POW Service C++";
+        response["service"] = "POW Service";
         response["version"] = "1.0.0";
         response["status"] = "running";
         crow::json::wvalue endpoints;
@@ -63,7 +63,7 @@ int main() {
         return crow::response(200, metrics);
     });
 
-    // POST /compute
+    // POST /compute - 移植元と同じレスポンス形式
     CROW_ROUTE(app, "/compute").methods("POST"_method)([](const crow::request& req) {
         total_requests++;
         try {
@@ -74,7 +74,7 @@ int main() {
 
             std::string mask = body["mask"].s();
             std::string key = body["key"].s();
-            long long seed = static_cast<long long>(body["seed"].i());  // 数値として取得
+            long long seed = static_cast<long long>(body["seed"].i());
 
             CROW_LOG_DEBUG << "Computing POW locally { mask: '" << mask << "', key: '" << key << "', seed: " << seed << " }";
 
@@ -87,13 +87,11 @@ int main() {
             auto end = std::chrono::high_resolution_clock::now();
             std::chrono::duration<double, std::milli> duration = end - start;
 
+            // 移植元と同じレスポンス形式: { cres, cached, computeTimeMs }
             crow::json::wvalue response;
-            response["mask"] = mask;
-            response["key"] = key;
-            response["seed"] = std::to_string(seed);
             response["cres"] = cres;
-            response["iterations"] = std::to_string(iterations);
-            response["executionTime"] = std::to_string(static_cast<long long>(duration.count()));
+            response["cached"] = false;  // キャッシュなしなので常に false
+            response["computeTimeMs"] = static_cast<long long>(duration.count());
 
             CROW_LOG_INFO << "Local POW computation successful { mask: '" << mask << "', key: '" << key << "', seed: " << seed
                           << "', cres: '" << cres << "', iterations: " << iterations << ", executionTime: " << static_cast<long long>(duration.count()) << " }";
@@ -106,7 +104,7 @@ int main() {
         }
     });
 
-    std::cout << "PoW API server listening on http://localhost:3001" << std::endl;  // ポートを3001に変更
+    std::cout << "PoW API server listening on http://localhost:3001" << std::endl;
     app.port(3001).multithreaded().run();
 
     return 0;
