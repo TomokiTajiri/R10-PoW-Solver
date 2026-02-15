@@ -15,15 +15,7 @@ int main() {
 
     app.loglevel(crow::LogLevel::Debug);
 
-    CROW_ROUTE(app, "/compute").methods("OPTIONS"_method)([]() {
-        crow::response res;
-        res.set_header("Access-Control-Allow-Origin", "*");
-        res.set_header("Access-Control-Allow-Methods", "POST, OPTIONS");
-        res.set_header("Access-Control-Allow-Headers", "Content-Type");
-        res.code = 200;
-        return res;
-    });
-
+    // ルートを統合（Crow が自動で OPTIONS を処理）
     CROW_ROUTE(app, "/compute").methods("POST"_method)([](const crow::request& req) {
         try {
             auto body = crow::json::load(req.body);
@@ -38,7 +30,7 @@ int main() {
             CROW_LOG_DEBUG << "Computing POW locally { mask: '" << mask << "', key: '" << key << "', seed: " << seed << " }";
 
             auto start = std::chrono::high_resolution_clock::now();
-            auto result = solve_pow(key, seed, mask);  // pair を受け取り
+            auto result = solve_pow(key, seed, mask);
             std::string cres = result.first;
             int iterations = result.second;
             auto end = std::chrono::high_resolution_clock::now();
