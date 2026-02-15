@@ -1,5 +1,6 @@
 #include <iostream>
 #include <chrono>
+#include <vector>  // std::vector 用
 #include "pow_solver.h"
 
 int main() {
@@ -33,7 +34,7 @@ int main() {
 
         std::cout << "Result: '" << result << "' (time: " << duration.count() << " seconds)" << std::endl;
 
-        // 簡易��証（結果がkeyで始まり、長さが16文字かチェック）
+        // 簡易検証（結果がkeyで始まり、長さが16文字かチェック）
         if (result.substr(0, test.key.length()) == test.key && result.length() == 16) {
             std::cout << "✓ Valid format" << std::endl;
         } else {
