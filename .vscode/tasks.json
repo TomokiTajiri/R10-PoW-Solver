@@ -1,0 +1,36 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "C/C++: g++.exe build active file",
+            "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-g",
+                // PoWサービス用のソースファイル
+                "${workspaceFolder}\\src\\main.cpp",
+                "${workspaceFolder}\\src\\core\\pow_solver.cpp",
+                "${workspaceFolder}\\src\\utils\\random_generator.cpp",
+                // 必要に応じて追加
+                "-I", "${workspaceFolder}\\include",
+                // vcpkg (murmurhash用)
+                "-I", "C:\\cpp\\vcpkg\\installed\\x64-windows\\include",
+                "-L", "C:\\cpp\\vcpkg\\installed\\x64-windows\\lib",
+                "-lmurmurhash",
+                "-o", "${workspaceFolder}\\main.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "コンパイラ: C:\\msys64\\mingw64\\bin\\g++.exe"
+        }
+    ]
+}

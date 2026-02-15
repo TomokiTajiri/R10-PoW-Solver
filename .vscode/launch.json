@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "C++ 実行とデバッグ (GDB)",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}\\main.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}",
+      "externalConsole": true,
+      "MIMode": "gdb",
+      "miDebuggerPath": "C:\\msys64\\mingw64\\bin\\gdb.exe",
+      "setupCommands": [
+        {
+          "description": "gdb の整形式表示を有効にする",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ],
+      "environment": [
+        {
+          "name": "PATH",
+          "value": "C:\\cpp\\vcpkg\\installed\\x64-windows\\bin;C:\\msys64\\mingw64\\bin;${env:PATH}"
+        }
+      ],
+      "preLaunchTask": "C/C++: g++.exe build active file" 
+    }
+  ]
+}
