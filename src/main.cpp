@@ -15,7 +15,7 @@ int main() {
     std::vector<TestCase> tests = {
         {"test", 123, "0000", "0000"},  // 簡単なテスト
         {"challenge", 456, "abcd", "abcd"},  // 別のテスト
-        { "6f", 3711571587, "6e9a4", "6e9a4"} // 実際の値を使用したテスト
+        { "6f", 371, "6e9a4", "6e9a4"} // 実際の値を使用したテスト
     };
 
     for (size_t i = 0; i < tests.size(); ++i) {
@@ -43,6 +43,10 @@ int main() {
 
         std::cout << std::endl;
     }
+
+    // コンソールを閉じないように待つ
+    std::cout << "Press Enter to exit..." << std::endl;
+    std::cin.get();
 
     return 0;
 }
