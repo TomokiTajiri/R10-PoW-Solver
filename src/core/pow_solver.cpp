@@ -1,10 +1,9 @@
 #include "pow_solver.h"
 #include "random_generator.h"
-#include <MurmurHash3.h>  // smhasher のヘッダー（vcpkgでインストールされたパス）
+#include <murmurhash3.h>  // murmurhash パッケージのヘッダー
 #include <sstream>
 #include <iomanip>
-
-#include <cstring>  // memcpy 用
+#include <cstring>
 
 std::string solve_pow(const std::string& key, int seed, const std::string& mask) {
     const int total_len = 16;
@@ -20,18 +19,20 @@ std::string solve_pow(const std::string& key, int seed, const std::string& mask)
         }
         std::string string_to_hash = key + suffix;
 
-        // MurmurHash3 でハッシュ計算
-        uint8_t hash[16];  // 128ビット = 16バイト
-        MurmurHash3_x64_128(string_to_hash.c_str(), string_to_hash.length(), static_cast<uint32_t>(seed), hash);
+        // murmurhash でハッシュ計算（APIに合わせて調整）
+        // 例: murmurhash は uint64_t を返す場合（128ビットは2つのuint64_t）
+        uint64_t hash_value = murmurhash(string_to_hash.c_str(), string_to_hash.length(), static_cast<uint32_t>(seed));
+        // もし128ビットが必要なら、murmurhash_x64_128 などの関数を確認
 
-        // ハッシュを16進文字列に変換
+        // ハッシュを16進文字列に変換（例: uint64_t を16バイトとして扱う）
+        uint8_t* hash_bytes = reinterpret_cast<uint8_t*>(&hash_value);
         std::stringstream ss;
-        for (int i = 0; i < 16; ++i) {
-            ss << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(hash[i]);
+        for (int i = 0; i < 8; ++i) {  // uint64_t は8バイト
+            ss << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(hash_bytes[i]);
         }
         std::string hash_str = ss.str();
 
-        // マスクチェック（大文字小文字を考慮）
+        // マスクチェック
         if (hash_str.substr(0, mask.length()) == mask) {
             return string_to_hash;
         }

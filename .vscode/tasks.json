@@ -14,7 +14,7 @@
                 "-I", "${workspaceFolder}\\include",
                 "-I", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\include",
                 "-L", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\lib",
-                "-lsmhasher",  // murmurhash の代わりに smhasher を指定
+                "-lmurmurhash",  // -lsmhasher から変更
                 "-o", "${workspaceFolder}\\main.exe"
             ],
             "options": {
