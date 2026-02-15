@@ -21,7 +21,7 @@ int main() {
 
     app.loglevel(crow::LogLevel::Debug);
 
-    // GET / - Service info (移植元と同じ)
+    // GET /
     CROW_ROUTE(app, "/").methods("GET"_method)([]() {
         crow::json::wvalue response;
         response["service"] = "POW Service";
@@ -35,7 +35,7 @@ int main() {
         return crow::response(200, response);
     });
 
-    // GET /health - Health check (移植元に近い)
+    // GET /health
     CROW_ROUTE(app, "/health").methods("GET"_method)([]() {
         crow::json::wvalue response;
         response["status"] = "healthy";
@@ -46,7 +46,7 @@ int main() {
         return crow::response(200, response);
     });
 
-    // GET /metrics - Prometheus metrics (移植元に近い)
+    // GET /metrics
     CROW_ROUTE(app, "/metrics").methods("GET"_method)([]() {
         std::string metrics = "# HELP pow_requests_total Total number of PoW requests\n";
         metrics += "# TYPE pow_requests_total counter\n";
@@ -74,7 +74,7 @@ int main() {
 
             std::string mask = body["mask"].s();
             std::string key = body["key"].s();
-            long long seed = std::stoull(body["seed"].s());
+            long long seed = static_cast<long long>(body["seed"].i());  // 数値として取得
 
             CROW_LOG_DEBUG << "Computing POW locally { mask: '" << mask << "', key: '" << key << "', seed: " << seed << " }";
 
@@ -106,7 +106,7 @@ int main() {
         }
     });
 
-    std::cout << "PoW API server listening on http://localhost:3001" << std::endl;
+    std::cout << "PoW API server listening on http://localhost:3001" << std::endl;  // ポートを3001に変更
     app.port(3001).multithreaded().run();
 
     return 0;

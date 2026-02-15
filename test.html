@@ -3,36 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PoW API Tester</title>
+    <title>PoW API Full Tester</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        form { margin-bottom: 20px; }
-        label { display: block; margin-top: 10px; }
-        input { width: 100%; padding: 8px; }
-        button { padding: 10px 20px; margin-top: 10px; }
-        #result { margin-top: 20px; padding: 10px; background: #f0f0f0; white-space: pre-wrap; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; line-height: 1.6; color: #333; }
+        .container { max-width: 800px; margin: auto; }
+        section { margin-bottom: 30px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; }
+        h1 { color: #2c3e50; }
+        h2 { border-bottom: 2px solid #3498db; padding-bottom: 5px; color: #3498db; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input { width: calc(100% - 20px); padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        .button-group { margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button { padding: 10px 20px; cursor: pointer; border: none; border-radius: 4px; background: #3498db; color: white; font-weight: bold; transition: background 0.3s; }
+        button:hover { background: #2980b9; }
+        button.secondary { background: #2ecc71; }
+        button.secondary:hover { background: #27ae60; }
+        button.info { background: #9b59b6; }
+        button.info:hover { background: #8e44ad; }
+        .result-box { margin-top: 15px; padding: 15px; background: #2d3436; color: #dfe6e9; border-radius: 4px; white-space: pre-wrap; font-family: 'Courier New', Courier, monospace; min-height: 50px; font-size: 0.9em; }
+        .status-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; margin-left: 10px; }
+        .loading { opacity: 0.6; pointer-events: none; }
     </style>
 </head>
 <body>
-    <h1>PoW API Tester</h1>
-    <p>PoW サーバー (http://localhost:8080/compute) をテストします。</p>
-    
-    <form id="powForm">
-        <label for="mask">Mask:</label>
-        <input type="text" id="mask" required>
-        
-        <label for="key">Key:</label>
-        <input type="text" id="key" required>
-        
-        <label for="seed">Seed:</label>
-        <input type="text" id="seed" required>
-        
-        <button type="submit">Test PoW</button>
-    </form>
-    
-    <div id="result"></div>
-    
+    <div class="container">
+        <h1>PoW API Full Tester</h1>
+        <p>サーバー: <strong>http://localhost:3001</strong></p>
+
+        <section>
+            <h2>1. PoW Computation (POST /compute)</h2>
+            <form id="powForm">
+                <label for="mask">Mask (ターゲット):</label>
+                <input type="text" id="mask" required placeholder="例: wk639">
+                
+                <label for="key">Key (プレフィックス):</label>
+                <input type="text" id="key" required placeholder="例: 7s">
+                
+                <label for="seed">Seed (初期値):</label>
+                <input type="number" id="seed" required>
+                
+                <div class="button-group">
+                    <button type="submit">計算実行 (POST)</button>
+                    <button type="button" class="secondary" onclick="generateRandomValues()">ランダム値を生成</button>
+                </div>
+            </form>
+            <div id="computeResult" class="result-box">結果がここに表示されます</div>
+        </section>
+
+        <section>
+            <h2>2. Service Management (GET)</h2>
+            <div class="button-group">
+                <button class="info" onclick="callApi('/')">サービス情報 (/)</button>
+                <button class="info" onclick="callApi('/health')">ヘルスチェック (/health)</button>
+                <button class="info" onclick="callApi('/metrics')">メトリクス (/metrics)</button>
+            </div>
+            <div id="serviceResult" class="result-box">情報を取得してください</div>
+        </section>
+    </div>
+
     <script>
+        const BASE_URL = 'http://localhost:3001';
+
+        // ランダム値生成
         function generateRandomString(length, charset) {
             let result = '';
             for (let i = 0; i < length; i++) {
@@ -43,42 +74,67 @@
 
         function generateRandomValues() {
             const alphaNumeric = 'abcdefghijklmnopqrstuvwxyz0123456789';
-            const numeric = '0123456789';
-            
             document.getElementById('key').value = generateRandomString(2, alphaNumeric);
-            document.getElementById('mask').value = generateRandomString(3, alphaNumeric);  // 3文字に短く
-            document.getElementById('seed').value = generateRandomString(9, numeric);  // 9桁に短く
+            document.getElementById('mask').value = generateRandomString(3, alphaNumeric);
+            document.getElementById('seed').value = Math.floor(Math.random() * 1000000000);
+            document.getElementById('computeResult').textContent = 'ランダム値をセットしました。';
         }
 
+        // ページロード時に実行
         window.onload = generateRandomValues;
 
+        // 汎用 GET リクエスト関数
+        async function callApi(endpoint) {
+            const resultDiv = document.getElementById('serviceResult');
+            resultDiv.textContent = '読み込み中...';
+            try {
+                const response = await fetch(`${BASE_URL}${endpoint}`);
+                // メトリクスはテキスト形式なので text()、それ以外は json()
+                const data = endpoint === '/metrics' ? await response.text() : await response.json();
+                
+                resultDiv.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 4);
+            } catch (error) {
+                resultDiv.textContent = `エラー: ${error.message}\nサーバーが起動しているか確認してください。`;
+            }
+        }
+
+        // PoW 計算 (POST /compute)
         document.getElementById('powForm').addEventListener('submit', async function(event) {
             event.preventDefault();
             
             const mask = document.getElementById('mask').value;
             const key = document.getElementById('key').value;
-            const seed = document.getElementById('seed').value;
+            const seed = parseInt(document.getElementById('seed').value); // 数値として送信
             
-            const resultDiv = document.getElementById('result');
-            resultDiv.textContent = '計算中...';
+            const resultDiv = document.getElementById('computeResult');
+            resultDiv.textContent = 'C++サーバーで計算中...';
+            resultDiv.classList.add('loading');
             
             try {
-                const response = await fetch('http://localhost:8080/compute', {
+                const response = await fetch(`${BASE_URL}/compute`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ mask, key, seed })
                 });
                 
                 if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
                 }
                 
                 const data = await response.json();
-                resultDiv.textContent = `成功:\nMask: ${data.mask}\nKey: ${data.key}\nSeed: ${data.seed}\nCres: ${data.cres}\nIterations: ${data.iterations}\nExecution Time: ${data.executionTime} ms`;
+                resultDiv.textContent = `【成功】
+Mask: ${data.mask}
+Key: ${data.key}
+Seed: ${data.seed}
+Cres (結果): ${data.cres}
+Iterations: ${data.iterations}
+Execution Time: ${data.executionTime} ms`;
+
             } catch (error) {
                 resultDiv.textContent = `エラー: ${error.message}`;
+            } finally {
+                resultDiv.classList.remove('loading');
             }
         });
     </script>
