@@ -7,7 +7,11 @@
             "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
-                "-g",
+                "-O3",  // 最高レベルの最適化（速度優先）
+                "-flto",  // リンク時最適化
+                "-march=native",  // ネイティブアーキテクチャ向け最適化
+                "-DNDEBUG",  // アサートを無効化（リリースビルド）
+                "-s",  // シンボルテーブルを削除（サイズ削減）
                 "${workspaceFolder}\\src\\main.cpp",
                 "${workspaceFolder}\\src\\core\\pow_solver.cpp",
                 "${workspaceFolder}\\src\\utils\\random_generator.cpp",
@@ -17,7 +21,7 @@
                 "-lmurmurhash",
                 "-lws2_32",
                 "-lmswsock",
-                "-o", "${workspaceFolder}\\PowServiceC++.exe"  // ファイル名を PowServiceC++.exe に変更
+                "-o", "${workspaceFolder}\\PowServiceC++.exe"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
