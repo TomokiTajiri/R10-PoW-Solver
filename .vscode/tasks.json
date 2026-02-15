@@ -15,7 +15,7 @@
                 "-I", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\include",
                 "-L", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\lib",
                 "-lmurmurhash",
-                // Crow はヘッダーオンリーなのでリンク不要（Boost は自動リンク）
+                "-lws2_32",  // Winsock ライブラリ追加
                 "-o", "${workspaceFolder}\\main.exe"
             ],
             "options": {
