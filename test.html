@@ -33,7 +33,7 @@
             <h2>1. PoW Computation (POST /compute)</h2>
             <form id="powForm">
                 <label for="mask">Mask (ターゲット):</label>
-                <input type="text" id="mask" required placeholder="例: wk639">
+                <input type="text" id="mask" required placeholder="例: wk639ef">
                 
                 <label for="key">Key (プレフィックス):</label>
                 <input type="text" id="key" required placeholder="例: 7s">
@@ -75,8 +75,8 @@
         function generateRandomValues() {
             const alphaNumeric = 'abcdefghijklmnopqrstuvwxyz0123456789';
             document.getElementById('key').value = generateRandomString(2, alphaNumeric);
-            document.getElementById('mask').value = generateRandomString(3, alphaNumeric);
-            document.getElementById('seed').value = Math.floor(Math.random() * 1000000000);
+            document.getElementById('mask').value = generateRandomString(4, alphaNumeric);
+            document.getElementById('seed').value = Math.floor(Math.random() * 10000000000);
             document.getElementById('computeResult').textContent = 'ランダム値をセットしました。';
         }
 
