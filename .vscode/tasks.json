@@ -14,7 +14,8 @@
                 "-I", "${workspaceFolder}\\include",
                 "-I", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\include",
                 "-L", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\lib",
-                "-lmurmurhash",  // -lsmhasher から変更
+                "-lmurmurhash",
+                // Crow はヘッダーオンリーなのでリンク不要（Boost は自動リンク）
                 "-o", "${workspaceFolder}\\main.exe"
             ],
             "options": {
