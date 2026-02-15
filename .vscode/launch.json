@@ -22,7 +22,7 @@
       "environment": [
         {
           "name": "PATH",
-          "value": "C:\\vcpkg\\installed\\x64-mingw-dynamic\\bin;C:\\msys64\\mingw64\\bin;${env:PATH}"
+          "value": "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\bin;C:\\msys64\\mingw64\\bin;${env:PATH}"
         }
       ],
       "preLaunchTask": "C/C++: g++.exe build active file" 
