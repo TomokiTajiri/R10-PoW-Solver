@@ -24,7 +24,7 @@ int main() {
     // GET /
     CROW_ROUTE(app, "/").methods("GET"_method)([]() {
         crow::json::wvalue response;
-        response["service"] = "POW Service";
+        response["service"] = "POW Service C++";
         response["version"] = "1.0.0";
         response["status"] = "running";
         crow::json::wvalue endpoints;
