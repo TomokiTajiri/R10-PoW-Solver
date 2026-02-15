@@ -13,10 +13,8 @@ int main() {
         .methods("POST"_method, "OPTIONS"_method)
         .headers("Content-Type");
 
-    // ログレベルを Debug に設定（移植元の DEBUG ログに対応）
     app.loglevel(crow::LogLevel::Debug);
 
-    // OPTIONS preflight
     CROW_ROUTE(app, "/compute").methods("OPTIONS"_method)([]() {
         crow::response res;
         res.set_header("Access-Control-Allow-Origin", "*");
@@ -37,17 +35,24 @@ int main() {
             std::string key = body["key"].s();
             int seed = body["seed"].i();
 
-            // 移植元に近いデバッグログ出力
             CROW_LOG_DEBUG << "Computing POW locally { mask: '" << mask << "', key: '" << key << "', seed: " << seed << " }";
 
             auto start = std::chrono::high_resolution_clock::now();
-            std::string cres = solve_pow(key, seed, mask);
+            auto [cres, iterations] = solve_pow(key, seed, mask);  // 構造化束縛で受け取り
             auto end = std::chrono::high_resolution_clock::now();
-            std::chrono::duration<double> duration = end - start;
+            std::chrono::duration<double, std::milli> duration = end - start;  // ミリ秒単位
 
+            // 移植元形式のレスポンス
             crow::json::wvalue response;
+            response["mask"] = mask;
+            response["key"] = key;
+            response["seed"] = seed;
             response["cres"] = cres;
-            response["time"] = duration.count();
+            response["iterations"] = iterations;
+            response["executionTime"] = static_cast<int>(duration.count());  // 整数ミリ秒
+
+            CROW_LOG_INFO << "Local POW computation successful { mask: '" << mask << "', key: '" << key << "', seed: " << seed
+                          << "', cres: '" << cres << "', iterations: " << iterations << ", executionTime: " << static_cast<int>(duration.count()) << " }";
 
             return crow::response(200, response);
         } catch (const std::exception& e) {
