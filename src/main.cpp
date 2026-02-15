@@ -3,6 +3,7 @@
 #include <iostream>
 #include <chrono>
 #include <atomic>
+#include <csignal>  // シグナルハンドラー用
 #include "pow_solver.h"
 
 // メトリクス用のカウンター
@@ -10,8 +11,25 @@ std::atomic<long long> total_requests(0);
 std::atomic<long long> successful_computations(0);
 std::atomic<long long> total_iterations(0);
 
+// グローバルに app を定義（シグナルハンドラーからアクセス）
+static crow::App<crow::CORSHandler> app;
+
+// 終了フラグ
+std::atomic<bool> running(true);
+
+// シグナルハンドラー（安全な終了用）
+void signal_handler(int signal) {
+    if (signal == SIGINT || signal == SIGTERM) {
+        std::cout << "\nShutting down POW service..." << std::endl;
+        running = false;
+        app.stop();  // サーバーを安全に停止
+    }
+}
+
 int main() {
-    crow::App<crow::CORSHandler> app;
+    // シグナルハンドラーを設定
+    std::signal(SIGINT, signal_handler);
+    std::signal(SIGTERM, signal_handler);
 
     auto& cors = app.get_middleware<crow::CORSHandler>();
     cors.global()
@@ -24,7 +42,7 @@ int main() {
     // GET /
     CROW_ROUTE(app, "/").methods("GET"_method)([]() {
         crow::json::wvalue response;
-        response["service"] = "POW Service C++";
+        response["service"] = "POW Service C++";  // サービス名にC++を明示
         response["version"] = "1.0.0";
         response["status"] = "running";
         crow::json::wvalue endpoints;
@@ -63,7 +81,7 @@ int main() {
         return crow::response(200, metrics);
     });
 
-    // POST /compute - 移植元と同じレスポンス形式
+    // POST /compute
     CROW_ROUTE(app, "/compute").methods("POST"_method)([](const crow::request& req) {
         total_requests++;
         try {
@@ -87,10 +105,9 @@ int main() {
             auto end = std::chrono::high_resolution_clock::now();
             std::chrono::duration<double, std::milli> duration = end - start;
 
-            // 移植元と同じレスポンス形式: { cres, cached, computeTimeMs }
             crow::json::wvalue response;
             response["cres"] = cres;
-            response["cached"] = false;  // キャッシュなしなので常に false
+            response["cached"] = false;
             response["computeTimeMs"] = static_cast<long long>(duration.count());
 
             CROW_LOG_INFO << "Local POW computation successful { mask: '" << mask << "', key: '" << key << "', seed: " << seed
@@ -105,7 +122,12 @@ int main() {
     });
 
     std::cout << "PoW API server listening on http://localhost:3001" << std::endl;
+    std::cout << "Press Ctrl+C or close the window to stop the server." << std::endl;
+    
+    // サーバーを起動（ブロッキング）
     app.port(3001).multithreaded().run();
 
+    // 終了時のメッセージ
+    std::cout << "POW service stopped safely." << std::endl;
     return 0;
 }
