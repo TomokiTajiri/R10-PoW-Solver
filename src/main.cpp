@@ -15,7 +15,7 @@ int main() {
     std::vector<TestCase> tests = {
         {"test", 123, "0000", "0000"},  // 簡単なテスト
         {"challenge", 456, "abcd", "abcd"},  // 別のテスト
-        {"key123", 789, "1234", "1234"}  // さらにテスト
+        { "6f", 3711571587, "6e9a4", "6e9a4"} // 実際の値を使用したテスト
     };
 
     for (size_t i = 0; i < tests.size(); ++i) {
