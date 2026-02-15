@@ -6,6 +6,9 @@
 int main() {
     crow::SimpleApp app;
 
+    // ログレベルを Warning に設定（INFO ログを隠す）
+    app.loglevel(crow::LogLevel::Warning);
+
     // POST /compute エンドポイント（pow-service.js と同じ）
     CROW_ROUTE(app, "/compute").methods("POST"_method)([](const crow::request& req) {
         try {

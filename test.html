@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoW API Tester</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        form { margin-bottom: 20px; }
+        label { display: block; margin-top: 10px; }
+        input { width: 100%; padding: 8px; }
+        button { padding: 10px 20px; margin-top: 10px; }
+        #result { margin-top: 20px; padding: 10px; background: #f0f0f0; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>PoW API Tester</h1>
+    <p>PoW サーバー (http://localhost:8080/compute) をテストします。</p>
+    
+    <form id="powForm">
+        <label for="mask">Mask:</label>
+        <input type="text" id="mask" value="0000" required>
+        
+        <label for="key">Key:</label>
+        <input type="text" id="key" value="test" required>
+        
+        <label for="seed">Seed:</label>
+        <input type="number" id="seed" value="123" required>
+        
+        <button type="submit">Test PoW</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('powForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const mask = document.getElementById('mask').value;
+            const key = document.getElementById('key').value;
+            const seed = parseInt(document.getElementById('seed').value);
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = '計算中...';
+            
+            try {
+                const response = await fetch('http://localhost:8080/compute', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ mask, key, seed })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                resultDiv.textContent = `成功:\n${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                resultDiv.textContent = `エラー: ${error.message}`;
+            }
+        });
+    </script>
+</body>
+</html>
