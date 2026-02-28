@@ -1,3 +1,6 @@
 .env
 main.exe
 PoWServiceC++.exe
+dist/
+build/
+logs/
