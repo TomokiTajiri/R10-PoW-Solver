@@ -2,6 +2,20 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "type": "shell",
+            "label": "Compile Resources",
+            "command": "C:\\msys64\\mingw64\\bin\\windres.exe",
+            "args": [
+                "resource.rc",
+                "-o",
+                "resource.o"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "build"
+        },
+        {
             "type": "cppbuild",
             "label": "C/C++: g++.exe build active file",
             "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
@@ -13,6 +27,7 @@
                 "-s",  // シンボルテーブル削除
                 "${workspaceFolder}\\src\\main.cpp",
                 "${workspaceFolder}\\src\\core\\pow_solver.cpp",
+                "resource.o",
                 "-I", "${workspaceFolder}\\include",
                 "-I", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\include",
                 "-L", "C:\\cpp\\vcpkg\\installed\\x64-mingw-dynamic\\lib",
@@ -31,7 +46,10 @@
                 "kind": "build",
                 "isDefault": true
             },
-            "detail": "コンパイラ: C:\\msys64\\mingw64\\bin\\g++.exe"
+            "detail": "コンパイラ: C:\\msys64\\mingw64\\bin\\g++.exe",
+            "dependsOn": [
+                "Compile Resources"
+            ]
         },
         {
             "type": "shell",
