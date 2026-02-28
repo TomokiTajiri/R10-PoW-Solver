@@ -32,6 +32,27 @@
                 "isDefault": true
             },
             "detail": "コンパイラ: C:\\msys64\\mingw64\\bin\\g++.exe"
+        },
+        {
+            "type": "shell",
+            "label": "Run PowServiceC++",
+            "command": "${workspaceFolder}\\PowServiceC++.exe",
+            "options": {
+                "shell": {
+                    "executable": "C:\\Windows\\System32\\cmd.exe"
+                },
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "test",
+                "isDefault": false
+            },
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared"
+            }
         }
     ]
 }

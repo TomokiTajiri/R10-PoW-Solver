@@ -31,6 +31,14 @@ int main() {
     // コンソールウィンドウのタイトルを PowServiceC++ に設定
     SetConsoleTitle("PowServiceC++");
 
+    // コンソールを古いUI（クラシックデザイン）に設定
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD dwMode = 0;
+    if (GetConsoleMode(hOut, &dwMode)) {
+        dwMode &= ~ENABLE_VIRTUAL_TERMINAL_PROCESSING;  // 仮想ターミナル処理を無効にして古いUIに
+        SetConsoleMode(hOut, dwMode);
+    }
+
     // シグナルハンドラーを設定
     std::signal(SIGINT, signal_handler);
     std::signal(SIGTERM, signal_handler);
@@ -47,7 +55,7 @@ int main() {
     CROW_ROUTE(app, "/").methods("GET"_method)([]() {
         crow::json::wvalue response;
         response["service"] = "POW Service C++";  // C++版サービス名
-        response["version"] = "1.0.3"; // バージョンアップ
+        response["version"] = "1.0.4"; // バージョンアップ
         response["status"] = "running";
         crow::json::wvalue endpoints;
         endpoints["compute"] = "POST /compute";
