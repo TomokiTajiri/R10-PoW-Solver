@@ -55,7 +55,7 @@ int main() {
     CROW_ROUTE(app, "/").methods("GET"_method)([]() {
         crow::json::wvalue response;
         response["service"] = "POW Service C++";  // C++版サービス名
-        response["version"] = "1.0.4"; // バージョンアップ
+        response["version"] = "1.0.5"; // バージョンアップ
         response["status"] = "running";
         crow::json::wvalue endpoints;
         endpoints["compute"] = "POST /compute";
@@ -99,12 +99,34 @@ int main() {
         try {
             auto body = crow::json::load(req.body);
             if (!body) {
-                return crow::response(400, "Invalid JSON");
+                crow::json::wvalue error_response;
+                error_response["error"] = "Invalid JSON";
+                return crow::response(400, error_response);
+            }
+
+            // Strict validation (consistent with Node.js validateMdata)
+            if (!body.has("mask") || !body.has("key") || !body.has("seed")) {
+                crow::json::wvalue error_response;
+                error_response["error"] = "Missing required fields: mask, key, seed";
+                return crow::response(400, error_response);
             }
 
             std::string mask = body["mask"].s();
             std::string key = body["key"].s();
             long long seed = static_cast<long long>(body["seed"].i());
+
+            // Type and value validation
+            if (mask.empty()) {
+                crow::json::wvalue error_response;
+                error_response["error"] = "mask cannot be empty";
+                return crow::response(400, error_response);
+            }
+
+            if (key.empty()) {
+                crow::json::wvalue error_response;
+                error_response["error"] = "key cannot be empty";
+                return crow::response(400, error_response);
+            }
 
             CROW_LOG_DEBUG << "Computing POW locally { mask: '" << mask << "', key: '" << key << "', seed: " << seed << " }";
 
