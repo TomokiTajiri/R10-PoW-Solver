@@ -21,10 +21,10 @@
             "command": "C:\\msys64\\mingw64\\bin\\g++.exe",
             "args": [
                 "-fdiagnostics-color=always",
-                "-O3",  // 最高レベルの最適化
-                "-march=native",  // ネイティブアーキテクチャ向け最適化
-                "-DNDEBUG",  // アサート無効化
-                "-s",  // シンボルテーブル削除
+                "-O3",
+                "-march=native",
+                "-DNDEBUG",
+                "-s",
                 "${workspaceFolder}\\src\\main.cpp",
                 "${workspaceFolder}\\src\\core\\pow_solver.cpp",
                 "resource.o",
@@ -34,6 +34,9 @@
                 "-lmurmurhash",
                 "-lws2_32",
                 "-lmswsock",
+                "-static",          // ★追加：静的リンクにしてDLL依存を解消
+                "-static-libgcc",   // ★追加
+                "-static-libstdc++",// ★追加
                 "-o", "${workspaceFolder}\\PowServiceC++.exe"
             ],
             "options": {
