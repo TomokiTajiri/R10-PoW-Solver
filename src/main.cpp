@@ -93,21 +93,18 @@ int main() {
         return crow::response(200, metrics);
     });
 
-    // POST /compute - マルチスレッド化
-    CROW_ROUTE(app, "/compute").methods("POST"_method)([](const crow::request& req) {
-        total_requests++;
+    // POST & OPTIONS /compute
+    CROW_ROUTE(app, "/compute").methods("POST"_method, "OPTIONS"_method)([](const crow::request& req) {
+        if (req.method == crow::HTTPMethod::Options) {
+            return crow::response(204);
+        }
+
+        total_requests.fetch_add(1, std::memory_order_relaxed);
         try {
             auto body = crow::json::load(req.body);
-            if (!body) {
+            if (!body || !body.has("mask") || !body.has("key") || !body.has("seed")) {
                 crow::json::wvalue error_response;
-                error_response["error"] = "Invalid JSON";
-                return crow::response(400, error_response);
-            }
-
-            // Strict validation (consistent with Node.js validateMdata)
-            if (!body.has("mask") || !body.has("key") || !body.has("seed")) {
-                crow::json::wvalue error_response;
-                error_response["error"] = "Missing required fields: mask, key, seed";
+                error_response["error"] = "Missing or invalid fields: mask, key, seed";
                 return crow::response(400, error_response);
             }
 
@@ -115,37 +112,30 @@ int main() {
             std::string key = body["key"].s();
             long long seed = static_cast<long long>(body["seed"].i());
 
-            // Type and value validation
-            if (mask.empty()) {
+            if (mask.empty() || key.empty()) {
                 crow::json::wvalue error_response;
-                error_response["error"] = "mask cannot be empty";
+                error_response["error"] = "mask and key cannot be empty";
                 return crow::response(400, error_response);
             }
-
-            if (key.empty()) {
-                crow::json::wvalue error_response;
-                error_response["error"] = "key cannot be empty";
-                return crow::response(400, error_response);
-            }
-
-            CROW_LOG_DEBUG << "Computing POW locally { mask: '" << mask << "', key: '" << key << "', seed: " << seed << " }";
 
             auto start = std::chrono::high_resolution_clock::now();
             auto result = solve_pow(key, seed, mask);
-            std::string cres = result.first;
-            long long iterations = result.second;
-            total_iterations += iterations;
-            successful_computations++;
             auto end = std::chrono::high_resolution_clock::now();
-            std::chrono::duration<double, std::milli> duration = end - start;
 
+            long long compute_time_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+
+            total_iterations.fetch_add(result.second, std::memory_order_relaxed);
+            successful_computations.fetch_add(1, std::memory_order_relaxed);
+
+            // ★レスポンスに全フィールドを含めるように修正
             crow::json::wvalue response;
-            response["cres"] = cres;
+            response["mask"] = mask;
+            response["key"] = key;
+            response["seed"] = seed;
+            response["cres"] = result.first;
+            response["iterations"] = result.second; // ★ここが不足していたためエラーになっていました
+            response["computeTimeMs"] = compute_time_ms;
             response["cached"] = false;
-            response["computeTimeMs"] = static_cast<long long>(duration.count());
-
-            CROW_LOG_INFO << "Local POW computation successful { mask: '" << mask << "', key: '" << key << "', seed: " << seed
-                          << "', cres: '" << cres << "', iterations: " << iterations << ", executionTime: " << static_cast<long long>(duration.count()) << " }";
 
             return crow::response(200, response);
         } catch (const std::exception& e) {

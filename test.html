@@ -20,7 +20,6 @@
         button.info { background: #9b59b6; }
         button.info:hover { background: #8e44ad; }
         .result-box { margin-top: 15px; padding: 15px; background: #2d3436; color: #dfe6e9; border-radius: 4px; white-space: pre-wrap; font-family: 'Courier New', Courier, monospace; min-height: 50px; font-size: 0.9em; }
-        .status-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; margin-left: 10px; }
         .loading { opacity: 0.6; pointer-events: none; }
     </style>
 </head>
@@ -32,8 +31,8 @@
         <section>
             <h2>1. PoW Computation (POST /compute)</h2>
             <form id="powForm">
-                <label for="mask">Mask (ターゲット):</label>
-                <input type="text" id="mask" required placeholder="例: wk639ef">
+                <label for="mask">Mask (ターゲット - 16進数 0-9, a-f):</label>
+                <input type="text" id="mask" required placeholder="例: 0000 または a1b2">
                 
                 <label for="key">Key (プレフィックス):</label>
                 <input type="text" id="key" required placeholder="例: 7s">
@@ -63,7 +62,6 @@
     <script>
         const BASE_URL = 'http://localhost:3001';
 
-        // ランダム値生成
         function generateRandomString(length, charset) {
             let result = '';
             for (let i = 0; i < length; i++) {
@@ -73,38 +71,35 @@
         }
 
         function generateRandomValues() {
+            const hexChars = '0123456789abcdef'; // ★Mask用: 16進数のみ
             const alphaNumeric = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            
             document.getElementById('key').value = generateRandomString(2, alphaNumeric);
-            document.getElementById('mask').value = generateRandomString(4, alphaNumeric);
-            document.getElementById('seed').value = Math.floor(Math.random() * 10000000000);
-            document.getElementById('computeResult').textContent = 'ランダム値をセットしました。';
+            document.getElementById('mask').value = generateRandomString(3, hexChars); // ★3文字の16進数マスク
+            document.getElementById('seed').value = Math.floor(Math.random() * 1000000000);
+            document.getElementById('computeResult').textContent = '16進数文字のランダム値をセットしました。';
         }
 
-        // ページロード時に実行
         window.onload = generateRandomValues;
 
-        // 汎用 GET リクエスト関数
         async function callApi(endpoint) {
             const resultDiv = document.getElementById('serviceResult');
             resultDiv.textContent = '読み込み中...';
             try {
                 const response = await fetch(`${BASE_URL}${endpoint}`);
-                // メトリクスはテキスト形式なので text()、それ以外は json()
                 const data = endpoint === '/metrics' ? await response.text() : await response.json();
-                
                 resultDiv.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 4);
             } catch (error) {
                 resultDiv.textContent = `エラー: ${error.message}\nサーバーが起動しているか確認してください。`;
             }
         }
 
-        // PoW 計算 (POST /compute)
         document.getElementById('powForm').addEventListener('submit', async function(event) {
             event.preventDefault();
             
             const mask = document.getElementById('mask').value;
             const key = document.getElementById('key').value;
-            const seed = parseInt(document.getElementById('seed').value); // 数値として送信
+            const seed = parseInt(document.getElementById('seed').value, 10);
             
             const resultDiv = document.getElementById('computeResult');
             resultDiv.textContent = 'C++サーバーで計算中...';
@@ -123,13 +118,8 @@
                 }
                 
                 const data = await response.json();
-                resultDiv.textContent = `【成功】
-Mask: ${data.mask}
-Key: ${data.key}
-Seed: ${data.seed}
-Cres (結果): ${data.cres}
-Iterations: ${data.iterations}
-Execution Time: ${data.executionTime} ms`;
+                
+                resultDiv.textContent = `【成功】\nMask: ${data.mask}\nKey: ${data.key}\nSeed: ${data.seed}\nCres (結果): ${data.cres}\nIterations: ${data.iterations.toLocaleString()}\nExecution Time: ${data.computeTimeMs} ms`;
 
             } catch (error) {
                 resultDiv.textContent = `エラー: ${error.message}`;
